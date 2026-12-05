@@ -920,8 +920,8 @@ export class HegemoniaRoom extends Room {
     };
     const msg =
       reason === "disconnect"
-        ? `⏸️ AUTO-PAUSE (60s): ${pausedPlayerName ?? "Comandante"} perdeu conexão no próprio turno. Aguardando reconexão...`
-        : `⏸️ PAUSA TÁTICA: Cronômetro pausado por ${pausedPlayerName ?? "Anfitrião"}.`;
+        ? `[PAUSA] AUTO-PAUSE (60s): ${pausedPlayerName ?? "Comandante"} perdeu conexão no próprio turno. Aguardando reconexão...`
+        : `[PAUSA] PAUSA TÁTICA: Cronômetro pausado por ${pausedPlayerName ?? "Anfitrião"}.`;
     this.gameState.log.push(msg);
     this.broadcastRoomState();
   }
@@ -933,7 +933,7 @@ export class HegemoniaRoom extends Room {
     this.pausedRemainingMs = 0;
     if (this.gameState) {
       this.gameState.log.push(
-        `▶️ PARTIDA RETOMADA${reasonText ? `: ${reasonText}` : ""}.`
+        `[RETOMADA] PARTIDA RETOMADA${reasonText ? `: ${reasonText}` : ""}.`
       );
     }
     this.broadcastRoomState();

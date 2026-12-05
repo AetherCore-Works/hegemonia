@@ -1,10 +1,10 @@
 # Hegemonia (Geopolitical Strategy Multiplayer Engine)
 
-[![Release](https://img.shields.io/badge/release-v0.1.0--alpha-blue.svg)](https://github.com/ryanslx/hegemonia/releases)
+[![Release](https://img.shields.io/badge/release-v0.6.4-blue.svg)](https://github.com/ryanslx/hegemonia/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.8-blue.svg)](https://www.typescriptlang.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue.svg)](https://www.typescriptlang.org/)
 [![Svelte 5](https://img.shields.io/badge/Svelte-5.x-orange.svg)](https://svelte.dev/)
-[![Colyseus](https://img.shields.io/badge/Colyseus-0.15-red.svg)](https://colyseus.io/)
+[![Colyseus](https://img.shields.io/badge/Colyseus-0.16-red.svg)](https://colyseus.io/)
 
 **Hegemonia** is an open-source, authoritative multiplayer geopolitical strategy game inspired by the timeless mechanics of *War (Grow)* and the immersive cartography and alt-history scope of grand strategy titles like *Hearts of Iron IV* and *Europa Universalis IV*.
 
@@ -17,17 +17,18 @@ Built with a modern web stack, Hegemonia runs fully in the browser with real-tim
 - **Authoritative & Deterministic Game Engine**: Zero client-side authority. All moves, dice rolls, and combat resolutions are verified on the server using Mulberry32 PRNG and dual-round FNV-1a commitment hashes.
 - **Natural Earth Vector Cartography**: Accurate global boundaries generated from Natural Earth Data (50m admin-0/1) via TopoJSON. No rectangular distortions; realistic coastlines and state lines.
 - **Continuous Spherical Navigation**: Seamless zoom, pan, and desktop **WASD** camera controls with zero distortion or ocean artifacting.
-- **Dual Visual Modes**:
+- **Three Visual Map Modes + Overlays**:
   - **Cartographical**: High-contrast satellite relief terrain and elevation shading.
   - **Geopolitical**: Crisp diplomatic borders, region tints, and theater overlays.
+  - **Supremacy (2.5D)**: Angled 2.5D strategic map mode with regional, economic, and clean overlays.
 - **44 Balanced Territories & Strategic Sea Lanes**:
   - Trans-Pacific Route: *California <-> Havaí <-> Japão & Nova Guiné*.
   - Southern Oceans: *Argentina <-> África do Sul & Austrália*.
   - Divided Asia Theaters: +2 Indo-Arábia, +2 Estepes & Sibéria, +3 Leste Asiático.
 - **Classic + 10 Roleplay / Alt-History Ambitions**:
   - Play with classic objectives (continents, territory count, eliminating rivals) or Alt-History National Ambitions (*Doutrina Monroe*, *Pax Britannica*, *Mitteleuropa*, *Esfera de Co-Prosperidade*, *Califado Pan-Árabe*, *Herança Romana*, *Horda Dourada*, *União Pan-Africana*, etc.) assigned dynamically based on starting core homelands.
-- **Competitive Fair-Play**:
-  - Strict turn timers (120s limit with automatic fallback execution).
+- **Competitive Fair-Play & Deterministic Combat**:
+  - Deterministic combat default (`combatMode: "deterministic"` with seeded mini-rolls and +10% entrenchment) plus classic RNG dice option and configurable turn timers (`CustomRulesConfig`, default 120s).
   - Round 1 deploy-only treaty (prevents turn-1 rushes).
   - Secret objective masking (opponents never see each other's hidden cards).
 
@@ -45,6 +46,9 @@ hegemonia/
 │   ├── maps/             # 44-territory graph, TopoJSON data, Centroids, SVG paths
 │   └── engine/           # Pure functional rules engine, combat sim, seeded PRNG
 ├── docs/
+│   ├── INDEX.md          # Factual documentation & ADR index (llms.txt style)
+│   ├── adr/              # Architecture Decision Records (MADR)
+│   ├── GAME_DESIGN_MECHANICS.md # Authoritative rules & mechanics spec
 │   └── ROADMAP.md        # Feature roadmap & specifications for contributors
 ├── AGENTS.md             # Directives for AI coding assistants working on the repo
 ├── LICENSE               # MIT License
@@ -116,7 +120,7 @@ docker compose logs -f
 docker compose down
 ```
 
-The game server and web client will be available at `http://localhost:2567`. The app applies pending migrations on startup. Public routes include `/health`, `/api/matches`, `/api/leaderboard`, and `/api/profiles/:username`. Account routes live under `/api/auth`, `/api/profile`, `/api/friends`, and `/api/users/search`; private statistics use `/api/profiles/:username/stats` and enforce profile visibility.
+The game server and web client will be available at `http://localhost:2567`. The app applies pending migrations on startup. Public routes include `/health`, `/api/version`, `/api/matches`, `/api/leaderboard`, `/api/profiles/:username`, `/api/profiles/:username/{matches,mutual}`, and `/avatars`. Account and matchmaking routes live under `/api/auth` (including `POST /api/auth/logout-all`), `/api/profile` (including `DELETE /api/profile/avatar`), `/api/friends`, `/api/users/search`, and `/api/matchmaking/*`; private statistics use `/api/profiles/:username/stats` and enforce profile visibility.
 
 Match history, snapshots, accounts, ratings, friendships, and statistics are persisted in the `postgres_data` Docker volume. Uploaded avatars persist separately in `avatar_data`. Change the default database credentials outside local development. The HTTP port can be customized by defining `PORT` in a `.env` file (see `.env.example`).
 

@@ -22,7 +22,7 @@ Welcome, AI pair programmer! When contributing to or refactoring the **Hegemonia
 
 - **`apps/server` (Colyseus & PostgreSQL Persistence)**:
   - Authoritative room controller (`room.ts`). Validates client messages using Zod schemas from `@hegemonia/shared`, applies actions via `applyAction` from `@hegemonia/engine`, and dispatches player views via `createPlayerView`.
-  - Manages the 120s turn timer with automated timeouts (auto-trade mandatory 5-card hands, auto-deploy remaining reinforcements, and advance the turn).
+  - Manages configurable turn timers (`CustomRulesConfig`, default 120s, turn 1 = 60s) with automated timeouts (auto-trade mandatory 5-card hands, auto-deploy remaining reinforcements, and advance the turn).
   - Uses PostgreSQL 18 through `pg`; SQL migrations live in `apps/server/migrations`. Never reintroduce SQLite or a second source of persistent state.
   - Match events, snapshots, current state, results, and rating changes must commit atomically. Only publish a new authoritative state after its transaction commits.
   - Queryable player, match, result, and rating data belongs in relational columns. Reserve `jsonb` for versioned configuration, actions, and state snapshots.
@@ -40,13 +40,13 @@ Welcome, AI pair programmer! When contributing to or refactoring the **Hegemonia
 Before submitting changes or committing:
 1. Run `pnpm test` to verify map integrity, adjacency symmetry, card escalation, and victory conditions.
 2. Run `pnpm build` across all workspace projects to catch any TypeScript errors.
-3. Every new game rule or victory condition MUST have a corresponding unit test in `packages/engine/src/engine.test.ts`.
+3. Every new game rule or victory condition MUST have corresponding unit tests in `packages/engine/src/engine.test.ts` (or versioned/invariant suites `v06*.test.ts`, `doctrine.test.ts`, `scenarios.test.ts`, `__tests__/invariants/*.inv.test.ts`).
 
 ---
 
 ## 3. Collaborative Feature Expansion Guidelines
 
-When implementing features from `docs/ROADMAP.md` (e.g., War Economy, Diplomatic Treaties, Command Capitals, 3-Tier Combat Units):
+When implementing features from `docs/GAME_DESIGN_MECHANICS.md`, `docs/INDEX.md`, or `docs/ROADMAP.md` (e.g., War Economy, Diplomatic Treaties, Command Capitals, 3-Tier Combat Units):
 1. **Define Schema First**: Add the action types and payload interfaces to `packages/shared/src/index.ts`.
 2. **Pure Reducer Implementation**: Add the state transition logic to `packages/engine/src/index.ts` within `applyAction`.
 3. **Unit Tests First/Concurrent**: Add comprehensive test scenarios in `packages/engine/src/engine.test.ts`.
@@ -74,7 +74,7 @@ When implementing features from `docs/ROADMAP.md` (e.g., War Economy, Diplomatic
   - Translation catalogs are organized into 6 modular namespaces:
     - `common`: shared buttons, controls, states, time/turn interpolations.
     - `game`: combat phases, supply cards, division presets, capitals, victory stats, factions & doctrines.
-    - `map`: 44 territories, 6 continents, Asian subregions, 24 classic & roleplay objectives, map modes.
+    - `map`: territory catalog (44 classic + expanded regional territories), 6 continents, Asian subregions, 24 classic & roleplay objectives, and 3 base map modes (`geopolitical`, `cartographic`, `supremacy` 2.5D + overlays).
     - `social`: topbar, account menu, authentication dialog, profiles, friends, leaderboard, badges.
     - `comms`: transmission settings, channel titles, radio console, PTT, intel intrigue alerts.
     - `errors`: client/server error codes, validation, room, auth, and social error messages.
@@ -94,7 +94,17 @@ When implementing features from `docs/ROADMAP.md` (e.g., War Economy, Diplomatic
 ## 6. Version Specification, Release Integrity & Build Telemetry
 
 - **Mandatory Version Tracking**:
-  - AI agents must ALWAYS verify, specify, and preserve the active game version (e.g. `Hegemonia v0.6.1`) in UI footers, diagnostics, git commit messages, PR descriptions, and release notes.
+  - AI agents must ALWAYS verify, specify, and preserve the active game version (e.g. `Hegemonia v0.6.4`) in UI footers, diagnostics, git commit messages, PR descriptions, and release notes.
   - When releasing new features or hotfixes, synchronize `HEGEMONIA_VERSION` across `packages/shared/src/version.ts`, monorepo `package.json` files, and telemetry guards.
   - Ensure git commit hashes and build variables are passed cleanly to Docker builds and client/server runtimes (`GIT_COMMIT_HASH`), preventing uninformative `dev` placeholders in production environments.
+
+---
+
+## 7. Documentation & PR Workflow
+
+- Read `docs/INDEX.md` first before opening multiple documentation files.
+- Record non-trivial architectural choices, invariants, or rule-engine design trade-offs as an ADR in `docs/adr/` using `docs/adr/0000-template.md`, and register new files in `docs/INDEX.md`.
+- Use English **Conventional Commits** (`feat(scope): ...`, `fix(scope): ...`, `docs: ...`); add a short body explaining *why* / circumstances when non-obvious.
+- Fill all sections of `.github/PULL_REQUEST_TEMPLATE.md`, especially **Context & Circumstances** and **Trade-offs & Decisions**.
+- **Audit Cadence:** Every **10 PRs** (or before each minor release), generate a NotebookLM audit pack (`handoff-pack.sh --target notebooklm --drive`) and apply the `## AGY-HANDOFF` drift fixes.
 

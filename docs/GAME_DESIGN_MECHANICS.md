@@ -236,7 +236,7 @@ Para que todos os continentes sejam competitivos e possuam **identidades geopol�
 
 Para manter o ritmo ágil de **120 segundos por turno**, a economia e as novas unidades se encaixam nas fases existentes sem criar burocracia extra:
 
-### 1. Início do Turno (Coleta Automática na entrada da fase `reinforce`)
+### 1. Início do Turno (Coleta Automática na entrada da fase `deploy`)
 Ao iniciar o turno do jogador ativo, o motor calcula e credita automaticamente:
 1. **Renda em Dinheiro (`$`):**
    $$\text{Renda (\$)} = \left(3_{\text{Capital}} + 2 \times N_{\text{Mercados}} + 2 \times N_{\text{Indústrias Manufatureiras}} + 2 \times N_{\text{Ouro}} + \text{Bônus de Estreitos} + \text{Rotas de Investimento} - \text{Manutenção}\right) \times \text{Multiplicador da Capital}$$
@@ -246,7 +246,7 @@ Ao iniciar o turno do jogador ativo, o motor calcula e credita automaticamente:
 3. **Verificação de Suprimento de Combustível:**
    - Deduz o Petróleo de manutenção operacional (ou habilita o status `hasFuel = true` para as frotas/esquadrões/divisões blindadas naquele turno).
 
-### 2. Fase de Reforço, Construção e Mercado (`reinforce`)
+### 2. Fase de Reforço, Construção e Mercado (`deploy`)
 Durante a fase de reforço, além de posicionar as divisões gratuitas de Infantaria e trocar Cartas de Suprimento, o jogador pode executar as seguintes novas ações (schemas em `@hegemonia/shared`):
 - `build_structure`: Constrói `market`, `industry`, `fortification`, `airfield` ou `port` em um território válido.
 - `recruit_unit`: Recruta `tank`, `artillery` (em Indústria), `aircraft` (em Aeródromo) ou `navy` (em Porto).
